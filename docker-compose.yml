@@ -1,0 +1,62 @@
+services:
+  # Main FastAPI application
+  brief_decoder_service:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8001:8000"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      - brief_decoder_migrations
+    networks:
+      - brief_decoder_network
+
+  brief_decoder_migrations:
+    image: ai-brief-decoder-lite-brief_decoder_service:latest
+    command: ["uv", "run", "alembic", "upgrade", "head"]
+    env_file:
+      - .env
+    volumes:
+      - ./migrations:/app/migrations
+      - ./alembic.ini:/app/alembic.ini
+    depends_on:
+      - brief_decoder_postgres
+    networks:
+      - brief_decoder_network
+
+  # DB service
+  brief_decoder_postgres:
+    image: postgres:16-alpine
+    env_file:
+      - .env
+    environment:
+      - PGPORT=${POSTGRES_PORT}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - "5437:${POSTGRES_PORT}"
+    volumes:
+      - brief_decoder_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - brief_decoder_network
+    restart: unless-stopped
+
+
+volumes:
+  brief_decoder_postgres_data:
+
+networks:
+  brief_decoder_network:
+    name: brief_decoder_network
+    external: true

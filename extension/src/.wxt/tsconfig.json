@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "strict": true,
+    "lib": ["DOM", "WebWorker"],
+    "skipLibCheck": true,
+    "baseUrl": "../..",
+    "paths": {
+      "@@": ["."],
+      "@@/*": ["./*"],
+      "~~": ["."],
+      "~~/*": ["./*"],
+      "@": ["src"],
+      "@/*": ["src/*"],
+      "~": ["src"],
+      "~/*": ["src/*"]
+    }
+  },
+  "include": [
+    "../../**/*",
+    "./wxt.d.ts"
+  ],
+  "exclude": ["../../.output"]
+}
